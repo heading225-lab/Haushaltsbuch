@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Fünffrankenmünze">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#215767"/><stop offset="1" stop-color="#0d323b"/></linearGradient>
+    <linearGradient id="rim" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f5f9fb"/><stop offset=".35" stop-color="#a7b4bc"/><stop offset=".62" stop-color="#e5ecef"/><stop offset="1" stop-color="#7a8891"/></linearGradient>
+    <linearGradient id="face" x1=".15" y1="0" x2=".85" y2="1"><stop stop-color="#eff4f4"/><stop offset=".55" stop-color="#c8d3d6"/><stop offset="1" stop-color="#aab7be"/></linearGradient>
+  </defs>
+  <path fill="url(#bg)" d="M0 0h512v512H0z"/>
+  <circle cx="256" cy="269" r="181" fill="#09282f" opacity=".55"/>
+  <circle cx="256" cy="256" r="178" fill="url(#rim)" stroke="#f3f7f8" stroke-width="3"/>
+  <circle cx="256" cy="256" r="160" fill="url(#face)" stroke="#73858e" stroke-width="3"/>
+  <circle cx="256" cy="256" r="149" fill="none" stroke="#eef4f5" stroke-width="2.5" stroke-dasharray="3 9" stroke-linecap="round"/>
+  <g fill="#334b55" font-family="DejaVu Sans, sans-serif" font-weight="700" text-anchor="middle">
+    <text x="256" y="278" font-size="168" letter-spacing="-6">5</text>
+    <text x="256" y="342" font-size="42" letter-spacing="7">CHF</text>
+  </g>
+  <path d="M158 239h8v8h8v8h-8v8h-8v-8h-8v-8h8zm188 0h8v8h8v8h-8v8h-8v-8h-8v-8h8z" fill="#f4f7f8" opacity=".85"/>
+</svg>

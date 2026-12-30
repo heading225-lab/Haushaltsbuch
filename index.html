@@ -1,0 +1,233 @@
+<!doctype html><html lang="de-CH"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#173e49">
+<meta name="apple-mobile-web-app-title" content="Haushaltsbuch">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" type="image/svg+xml" href="./icon.svg">
+<link rel="apple-touch-icon" sizes="180x180" href="./icon-180.png">
+<title>Mein Haushaltsbuch</title><style>
+*{box-sizing:border-box}body{font:17px system-ui;background:#f0f4f5;color:#18343d;margin:0}main{max-width:1000px;margin:auto;padding:20px}header{background:#173e49;color:white;padding:24px}h1,h2{margin:0 0 12px}h2{font-size:21px}section{background:white;border-radius:16px;padding:20px;margin:16px 0;box-shadow:0 2px 8px #0001}label{display:block;font-size:14px;color:#52666b}input,select,button{font:inherit;padding:12px;border:1px solid #bdcbd0;border-radius:9px;width:100%;min-height:46px;background:white;color:inherit}button{background:#176b68;color:white;border:0;cursor:pointer}button.secondary{background:#e5efef;color:#173e49}button.danger{background:#f8e5e5;color:#922} .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.stats div{background:#eaf3f2;padding:12px;border-radius:10px}.stats strong{display:block;font-size:clamp(16px,3vw,26px)}table{width:100%;border-collapse:collapse;font-size:14px}td,th{text-align:left;padding:10px 5px;border-bottom:1px solid #e2e9eb}td:last-child{text-align:right}td button{width:auto;padding:7px;min-height:36px;font-size:13px}small{color:#52666b}.scroll{overflow:auto}p{line-height:1.5} @media(max-width:500px){main{padding:10px}section{padding:14px}.stats div{padding:7px}}
+
+[hidden]{display:none!important}
+header .head-inner{max-width:960px;margin:auto}header h1{font-size:clamp(24px,4vw,34px)}
+nav.tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;background:#dfe9e9;padding:6px;border-radius:13px;margin:0 0 16px}
+.tabs button{background:transparent;color:#37555d;font-size:15px;font-weight:650;line-height:1.2;padding:11px 6px;min-width:0}
+.tabs button[aria-selected=true]{background:#176b68;color:#fff;box-shadow:0 2px 7px #173e4930}
+.tabs button:focus-visible{outline:3px solid #d59639;outline-offset:2px}
+#feedback{font-size:14px;color:#176b68;margin:12px 0 0;min-height:0}
+#feedback:empty{display:none}
+#entry #cancel{margin-top:8px}
+.month-control{margin:0}.category-list{list-style:none;margin:0;padding:0}.category-list li{padding:7px 0;border-bottom:1px solid #e2e9eb;font-size:15px;overflow-wrap:anywhere}h3{font-size:16px;margin:0 0 8px}
+.month-control label{max-width:260px}
+@media(max-width:550px){nav.tabs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style><header><div class="head-inner"><h1>Mein Haushaltsbuch</h1>Persönliche Finanzen · CHF · Version 3.1</div></header><main>
+<nav class="tabs" role="tablist" aria-label="Haushaltsbuch">
+<button type="button" role="tab" id="tab-entry" aria-controls="panel-entry" aria-selected="true" tabindex="0">Buchungen</button>
+<button type="button" role="tab" id="tab-monthly" aria-controls="panel-monthly" aria-selected="false" tabindex="-1">Monatliche Zahlungen</button>
+<button type="button" role="tab" id="tab-overview" aria-controls="panel-overview" aria-selected="false" tabindex="-1">Übersicht</button>
+<button type="button" role="tab" id="tab-settings" aria-controls="panel-settings" aria-selected="false" tabindex="-1">Einstellungen</button>
+</nav>
+<section class="month-control"><label>Abrechnungsmonat<input id="month" type="month"></label><div class="stats" style="margin-top:14px"><div>Einnahmen<strong id="inc"></strong></div><div>Ausgaben<strong id="out"></strong></div><div>Saldo<strong id="bal"></strong></div></div><p id="feedback" role="status" aria-live="polite"></p></section><div id="panel-entry" role="tabpanel" aria-labelledby="tab-entry"><section><h2>Buchung erfassen</h2><form id="entry"><div class="grid"><label>Datum<input id="date" type="date" required></label><label>Art<select id="kind"><option>Ausgabe</option><option>Einnahme</option></select></label><label>Kategorie<select id="cat"></select></label><label id="subwrap">Unterkategorie<select id="sub"></select></label><label>Betrag CHF<input id="amount" inputmode="decimal" placeholder="0.00" required></label><label>Bemerkung<input id="note" placeholder="Optional"></label></div><button style="margin-top:12px" id="save">Buchung speichern</button><button type="button" class="secondary" id="cancel" hidden>Bearbeitung abbrechen</button></form></section></div><div id="panel-monthly" role="tabpanel" aria-labelledby="tab-monthly" hidden><section><h2>Monatliche Zahlungen</h2><p><small>Vorlagen sind Vorschläge aus Deiner Tabelle. Beträge prüfen, bei Bedarf ändern und erst bei tatsächlicher Zahlung übernehmen. Pro Vorlage und Monat nur einmal.</small></p><div id="rules" class="grid"></div><button id="apply" style="margin-top:12px">Aktivierte Vorlagen für diesen Monat übernehmen</button></section>
+<section><h2>Neue monatliche Zahlung</h2><form id="new-rule"><div class="grid"><label>Art<select id="rule-kind"><option>Ausgabe</option><option>Einnahme</option></select></label><label>Kategorie<select id="rule-cat"></select></label><label id="rule-subwrap" hidden>Unterkategorie<select id="rule-sub"></select></label><label>Bezeichnung<input id="rule-name" placeholder="z. B. Mobiltelefon" maxlength="80" required></label><label>Monatlicher Betrag CHF<input id="rule-amount" inputmode="decimal" placeholder="0.00" required></label></div><button style="margin-top:12px">Monatliche Zahlung hinzufügen</button></form></section></div><div id="panel-overview" role="tabpanel" aria-labelledby="tab-overview" hidden><section><h2>Monatsübersicht</h2><div id="summary"></div></section><section><h2>Einzelbuchungen</h2><div class="scroll"><table><thead><tr><th>Datum</th><th>Kategorie / Notiz</th><th>CHF</th><th></th></tr></thead><tbody id="rows"></tbody></table></div></section></div><div id="panel-settings" role="tabpanel" aria-labelledby="tab-settings" hidden><section><h2>Import & Export</h2>
+<p><small>Die Excel-Datei enthält alle Buchungen, für jedes Jahr eine Jahresübersicht und zwölf separate Monatsblätter sowie Kategorien und monatliche Vorlagen. Auch Monate ohne Buchungen haben ein eigenes Blatt. Speichere sie regelmässig in Dateien oder iCloud.</small></p>
+<div class="grid"><button id="xlsx">Excel exportieren (.xlsx)</button><label>Importmodus<select id="import-mode"><option value="merge">Buchungen ergänzen</option><option value="replace">Alle Daten ersetzen</option></select></label><label>Datei importieren<input id="restore" type="file" accept=".xlsx,.json,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/json"></label></div>
+<p><small>Der Import liest das Blatt «Einzelbuchungen» einmalig ein; die zusätzlichen Monatsblätter dienen der Übersicht. XLSX-Sicherungen älterer App-Versionen können ebenfalls importiert werden. Nur für die Migration aus Version 1 wird zusätzlich deren alte JSON-Sicherung akzeptiert. Andere Excel-Tabellen benötigen das Blatt «Einzelbuchungen» und den Spalten Datum, Art, Kategorie, Unterkategorie, Betrag CHF und Bemerkung. Die bestehende ODS-Datei bleibt unverändert.</small></p></section>
+<section><h2>Automatische Monatssicherung</h2><p><small>Beim ersten Öffnen im neuen Kalendermonat wird eine XLSX-Sicherung aller vorhandenen Daten inklusive separater Monatsblätter lokal gespeichert. Der automatische Download kann je nach Browser blockiert werden. Lade die Sicherung in Dateien oder iCloud herunter, damit sie auch bei einem Löschen der Browserdaten erhalten bleibt.</small></p><p id="backup-status" role="status">Monatssicherung wird geprüft …</p><div class="grid"><label>Gespeicherte Sicherung<select id="backup-month" disabled></select></label><div><label>&nbsp;</label><button type="button" id="backup-download" disabled>Monatssicherung herunterladen</button></div></div><button type="button" class="secondary" id="backup-retry" style="margin-top:12px" hidden>Monatssicherung erneut versuchen</button></section>
+<section><h2>Kategorien verwalten</h2><form id="add-category"><div class="grid"><label>Art<select id="new-kind"><option>Ausgabe</option><option>Einnahme</option></select></label><label>Neue Kategorie<input id="new-category" maxlength="60" required placeholder="z. B. Weiterbildung"></label></div><button style="margin-top:12px">Kategorie hinzufügen</button></form><div class="grid" style="margin-top:20px"><div><h3>Ausgaben</h3><div id="expense-categories"></div></div><div><h3>Einnahmen</h3><div id="income-categories"></div></div></div></section></div></main><script>
+const $=id=>document.getElementById(id), cats=['Lebensmittel','Verpflegung','Miete','Vers. und Steuern','Auto','Galaxus','Haushalt','Haustier','Kosmetik','Kleider','Reisen','Arzt etc.','Spaarplan','Spenden','Fun / Freizeit','Transport','an Stefan','Bankspesen'], names={'Vers. und Steuern':'Versicherungen / Steuern','Arzt etc.':'Arzt / Apotheke','Spaarplan':'Sparplan'}, income=['Lohn','RAV / ALV','Stefan – Auto','Sonstige Einnahmen'], subs=['Migros','Coop','Beck','Diverse','Pflanzen / Blumen'], defaults=[['Miete',1504.45],['Vers. und Steuern',925.25],['Auto',378.95],['Galaxus',19],['Spaarplan',350],['Bankspesen',20],['Stefan – Auto',189.45]];let state={entries:[],rules:defaults.map(([cat,amount])=>({cat,amount,on:false})),applied:[],custom:[]}, edit=null;try{let s=localStorage.getItem('haushalt-v1');if(s)state=JSON.parse(s)}catch(e){alert('Lokale Daten konnten nicht gelesen werden.')}const today=()=>{let d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`}, money=n=>new Intl.NumberFormat('de-CH',{style:'currency',currency:'CHF'}).format(n), esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])), num=s=>Number(String(s).replace(',','.')), id=()=>Date.now().toString(36)+Math.random().toString(36).slice(2);const baseExpense=[...cats],baseIncome=[...income];
+state.custom=Array.isArray(state.custom)?state.custom:[];
+const norm=v=>String(v).trim().toLocaleLowerCase('de-CH');
+const labelOf=c=>Object.prototype.hasOwnProperty.call(names,c)?names[c]:c;
+function syncCategories(){cats.splice(0,cats.length,...baseExpense,...state.custom.filter(x=>x.kind==='Ausgabe').map(x=>x.cat));income.splice(0,income.length,...baseIncome,...state.custom.filter(x=>x.kind==='Einnahme').map(x=>x.cat));}
+function categoryList(){for(let [el,list] of [['expense-categories',cats],['income-categories',income]])$(el).innerHTML='<ul class="category-list">'+list.map(c=>'<li>'+esc(labelOf(c))+(state.custom.some(x=>x.cat===c)?' <small>· Eigene Kategorie</small>':'')+'</li>').join('')+'</ul>'}
+syncCategories();
+$('add-category').onsubmit=e=>{e.preventDefault();let cat=$('new-category').value.trim(),kind=$('new-kind').value;if(!cat||cat.length>60)return alert('Bitte einen Kategorienamen mit bis zu 60 Zeichen eingeben.');if([...cats,...income].some(c=>norm(c)===norm(cat)||norm(labelOf(c))===norm(cat)))return alert('Diese Kategorie ist bereits vorhanden.');state.custom.push({kind,cat});syncCategories();let prev=$('cat').value;options();if(($('kind').value==='Ausgabe'?cats:income).includes(prev)){$('cat').value=prev;subcat()}$('new-category').value='';categoryList();ruleOptions();persist();feedback('Kategorie «'+cat+'» hinzugefügt.');};
+const tabs=['entry','monthly','overview','settings'];
+function showTab(name,focus=false){tabs.forEach(t=>{let selected=t===name;$('tab-'+t).setAttribute('aria-selected',String(selected));$('tab-'+t).tabIndex=selected?0:-1;$('panel-'+t).hidden=!selected});if(focus)$('tab-'+name).focus()}
+tabs.forEach((t,i)=>{let b=$('tab-'+t);b.onclick=()=>showTab(t);b.onkeydown=e=>{let j=e.key==='ArrowRight'?(i+1)%tabs.length:e.key==='ArrowLeft'?(i+tabs.length-1)%tabs.length:e.key==='Home'?0:e.key==='End'?tabs.length-1:-1;if(j>=0){e.preventDefault();showTab(tabs[j],true)}}});
+function feedback(message){$('feedback').textContent=message}
+function persist(){try{localStorage.setItem('haushalt-v1',JSON.stringify(state))}catch(e){alert('Speicherung nicht möglich! Bitte sofort eine Excel-Sicherung exportieren.')}render()}function options(){ $('cat').innerHTML=($('kind').value==='Ausgabe'?cats:income).map(c=>`<option value="${esc(c)}">${esc(labelOf(c))}</option>`).join('');subcat()}function subcat(){$('subwrap').hidden=$('cat').value!=='Lebensmittel';$('sub').innerHTML=subs.map(s=>`<option>${s}</option>`).join('')}function reset(){edit=null;$('entry').reset();$('date').value=today();options();$('save').textContent='Buchung speichern';$('cancel').hidden=true} $('month').value=today().slice(0,7);reset();$('kind').onchange=options;$('cat').onchange=subcat;$('month').onchange=()=>{render();rules()};$('cancel').onclick=()=>{reset();showTab('overview')};
+$('entry').onsubmit=e=>{e.preventDefault();let a=num($('amount').value);if(!Number.isFinite(a)||a<=0)return alert('Bitte einen positiven Betrag eingeben.');let old=state.entries.find(x=>x.id===edit), x={id:edit||id(),date:$('date').value,kind:$('kind').value,cat:$('cat').value,sub:$('cat').value==='Lebensmittel'?$('sub').value:'',amount:Math.round(a*100)/100,note:$('note').value,ruleId:old?.ruleId||''};if(old)state.entries=state.entries.map(y=>y.id===edit?x:y);else state.entries.push(x);$('month').value=x.date.slice(0,7);reset();persist();feedback(old?'Änderung gespeichert.':'Buchung gespeichert.');if(old)showTab('overview')};function render(){let m=$('month').value, a=state.entries.filter(x=>x.date.slice(0,7)===m), sum=(k)=>a.filter(x=>x.kind===k).reduce((s,x)=>s+x.amount,0);$('inc').textContent=money(sum('Einnahme'));$('out').textContent=money(sum('Ausgabe'));$('bal').textContent=money(sum('Einnahme')-sum('Ausgabe'));$('summary').innerHTML='<table>'+cats.map(c=>`<tr><td>${esc(labelOf(c))}</td><td>${money(a.filter(x=>x.cat===c&&x.kind==='Ausgabe').reduce((s,x)=>s+x.amount,0))}</td></tr>`).join('')+'</table>';$('rows').innerHTML=a.sort((x,y)=>y.date.localeCompare(x.date)).map(x=>`<tr><td>${esc(x.date)}</td><td>${esc(labelOf(x.cat))} ${esc(x.sub)}<br><small>${esc(x.note)}</small></td><td>${x.kind==='Ausgabe'?'−':'+'}${money(x.amount)}</td><td><button class="secondary" data-edit="${esc(x.id)}">Ändern</button> <button class="danger" data-del="${esc(x.id)}">×</button></td></tr>`).join('')||'<tr><td colspan="4">Noch keine Buchungen.</td></tr>';}
+$('rows').onclick=e=>{let k=e.target.dataset;if(k.del&&confirm('Buchung löschen?')){state.entries=state.entries.filter(x=>x.id!==k.del);persist();feedback('Buchung gelöscht.')}if(k.edit){let x=state.entries.find(x=>x.id===k.edit);edit=x.id;$('date').value=x.date;$('kind').value=x.kind;options();$('cat').value=x.cat;subcat();$('sub').value=x.sub;$('amount').value=x.amount;$('note').value=x.note;$('save').textContent='Änderung speichern';$('cancel').hidden=false;showTab('entry');$('entry').scrollIntoView({behavior:'smooth'})}};const ruleKey=r=>r.id||r.cat;
+function ruleOptions(){let list=$('rule-kind').value==='Einnahme'?income:cats,prev=$('rule-cat').value;$('rule-cat').innerHTML=list.map(c=>`<option value="${esc(c)}">${esc(labelOf(c))}</option>`).join('');if(list.includes(prev))$('rule-cat').value=prev;ruleSub()}
+function ruleSub(){$('rule-subwrap').hidden=$('rule-cat').value!=='Lebensmittel';$('rule-sub').innerHTML=subs.map(s=>`<option>${esc(s)}</option>`).join('')}
+$('rule-kind').onchange=ruleOptions;$('rule-cat').onchange=ruleSub;
+$('new-rule').onsubmit=e=>{e.preventDefault();let cat=$('rule-cat').value,kind=$('rule-kind').value,name=$('rule-name').value.trim(),a=num($('rule-amount').value);if(!name||name.length>80)return alert('Bitte eine Bezeichnung eingeben.');if(!(kind==='Einnahme'?income:cats).includes(cat))return alert('Bitte Kategorie auswählen.');if(!Number.isFinite(a)||Math.round(a*100)<=0)return alert('Bitte einen positiven Betrag eingeben.');state.rules.push({id:'r-'+id(),cat,name,sub:cat==='Lebensmittel'?$('rule-sub').value:'',amount:Math.round(a*100)/100,on:true});$('rule-name').value='';$('rule-amount').value='';rules();persist();feedback('Monatliche Zahlung «'+name+'» hinzugefügt.');};
+function rules(){let m=$('month').value;$('rules').innerHTML=state.rules.map((r,i)=>`<div style="padding:12px;border:1px solid #dce6e6;border-radius:10px"><strong style="font-size:15px;overflow-wrap:anywhere">${esc(r.name||labelOf(r.cat))}</strong><small style="display:block;margin:3px 0 8px">${esc(labelOf(r.cat))} · ${income.includes(r.cat)?'Einnahme':'Ausgabe'}${r.sub?' · '+esc(r.sub):''}</small><label>Betrag CHF<input data-r="${i}" inputmode="decimal" value="${r.amount}"></label><label><input style="width:20px;min-height:20px" type="checkbox" data-on="${i}" ${r.on?'checked':''}> Aktiv</label><small>${state.applied.includes(m+'|'+ruleKey(r))?'Für diesen Monat übernommen':''}</small></div>`).join('')}
+$('rules').onchange=e=>{let d=e.target.dataset;if(d.r!==undefined){let n=num(e.target.value);if(!Number.isFinite(n)||n<0){rules();return alert('Ungültiger Betrag')}state.rules[d.r].amount=Math.round(n*100)/100}if(d.on!==undefined)state.rules[d.on].on=e.target.checked;persist()};
+$('apply').onclick=()=>{let m=$('month').value;if(!m)return;let rs=state.rules.filter(r=>r.on&&r.amount>0&&!state.applied.includes(m+'|'+ruleKey(r)));if(!rs.length)return alert('Keine neuen aktivierten Vorlagen.');if(!confirm(rs.length+' Zahlungen als gebucht übernehmen?'))return;rs.forEach(r=>{state.entries.push({id:id(),date:m+'-01',kind:income.includes(r.cat)?'Einnahme':'Ausgabe',cat:r.cat,sub:r.sub||'',amount:r.amount,note:r.name?'Monatliche Zahlung – '+r.name:'Monatliche Zahlung',ruleId:ruleKey(r)});state.applied.push(m+'|'+ruleKey(r))});rules();persist();feedback(rs.length+' monatliche Zahlungen übernommen.');};function download(data,name,type){let u=URL.createObjectURL(new Blob([data],{type})),a=document.createElement('a');a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),10000)}// Offline XLSX writer: uncompressed ZIP with Open XML worksheets.
+const enc=new TextEncoder(), xml=s=>String(s).replace(/[\x00-\x08\x0b\x0c\x0e-\x1f]/g,'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'}[c])), decl='<?xml version="1.0" encoding="UTF-8"?>', ns='http://schemas.openxmlformats.org/spreadsheetml/2006/main', rel='http://schemas.openxmlformats.org/officeDocument/2006/relationships';function sheet(rows){return decl+`<worksheet xmlns="${ns}"><cols><col min="1" max="1" width="27" customWidth="1"/><col min="2" max="14" width="18" customWidth="1"/></cols><sheetData>`+rows.map((r,i)=>`<row r="${i+1}">`+r.map((v,j)=>{let ref=String.fromCharCode(65+j)+(i+1);return typeof v==='number'?`<c r="${ref}"><v>${v}</v></c>`:`<c r="${ref}" t="inlineStr"><is><t xml:space="preserve">${xml(v)}</t></is></c>`}).join('')+'</row>').join('')+'</sheetData></worksheet>'}function zip(files){let parts=[],central=[],offset=0,cs=0;function crc(a){let c=-1;for(let b of a){c^=b;for(let i=0;i<8;i++)c=(c>>>1)^((c&1)?0xedb88320:0)}return(c^-1)>>>0}function header(n,fields){let a=new Uint8Array(n),v=new DataView(a.buffer);for(let [p,x,w] of fields)w===2?v.setUint16(p,x,true):v.setUint32(p,x,true);return a}for(let [name,str] of Object.entries(files)){let n=enc.encode(name),d=enc.encode(str),c=crc(d),h=header(30,[[0,0x04034b50],[4,20,2],[14,c],[18,d.length],[22,d.length],[26,n.length,2]]),z=header(46,[[0,0x02014b50],[4,20,2],[6,20,2],[16,c],[20,d.length],[24,d.length],[28,n.length,2],[42,offset]]);parts.push(h,n,d);central.push(z,n);offset+=h.length+n.length+d.length;cs+=z.length+n.length}return new Blob([...parts,...central,header(22,[[0,0x06054b50],[8,Object.keys(files).length,2],[10,Object.keys(files).length,2],[12,cs],[16,offset]])])}function annual(y){let a=state.entries.filter(x=>x.date.startsWith(y+'-')),months=['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'], total=(m,k,c)=>Math.round(a.filter(x=>x.date.slice(5,7)===String(m+1).padStart(2,'0')&&x.kind===k&&(!c||x.cat===c)).reduce((s,x)=>s+x.amount,0)*100)/100,row=(label,fn)=>{let v=months.map((_,i)=>fn(i));return [label,...v,Math.round(v.reduce((s,x)=>s+x,0)*100)/100]};return [['Kategorie',...months,'Jahr'],...cats.map(c=>row(labelOf(c),i=>total(i,'Ausgabe',c))),row('Total Ausgaben',i=>total(i,'Ausgabe')),...income.map(c=>row(labelOf(c),i=>total(i,'Einnahme',c))),row('Einnahmen',i=>total(i,'Einnahme')),row('Saldo',i=>Math.round((total(i,'Einnahme')-total(i,'Ausgabe'))*100)/100)]}
+const backupFormatVersion=3;
+const monthNames=['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
+const bookingHeader=['Datum','Art','Kategorie','Unterkategorie','Betrag CHF','Bemerkung','Buchungs-ID','Vorlagen-ID'];
+const bookingRow=x=>[x.date,x.kind,x.cat,x.sub,x.amount,x.note,x.id,x.ruleId||''];
+function monthlySheet(year,index,grouped){
+ const entries=grouped.get(year+'-'+String(index+1).padStart(2,'0'))||[];
+ const sum=kind=>entries.filter(x=>x.kind===kind).reduce((n,x)=>n+Math.round(x.amount*100),0);
+ const inc=sum('Einnahme'),out=sum('Ausgabe');
+ return [bookingHeader,...entries.map(bookingRow),[],['Monatsübersicht','','','','CHF'],['Einnahmen','','','',inc/100],['Ausgaben','','','',out/100],['Saldo','','','',(inc-out)/100]];
+}
+function workbook(y){
+let sorted=state.entries.slice().sort((a,b)=>a.date.localeCompare(b.date)),grouped=new Map();
+for(let x of sorted){let month=x.date.slice(0,7);if(!grouped.has(month))grouped.set(month,[]);grouped.get(month).push(x)}
+let years=[...new Set([y,...sorted.map(x=>x.date.slice(0,4))])].sort(), sheets=[
+['Dateiinfo',[['Eigenschaft','Wert'],['Format','Haushaltsbuch'],['Formatversion',backupFormatVersion],['Exportdatum',today()]]],
+['Einzelbuchungen',[bookingHeader,...sorted.map(bookingRow)]],
+...years.flatMap(year=>[['Jahr '+year,annual(year)],...monthNames.map((name,i)=>[name+' '+year,monthlySheet(year,i,grouped)])]),
+['Kategorien',[['Art','Kategorie'],...cats.map(c=>['Ausgabe',c]),...income.map(c=>['Einnahme',c])]],
+['Monatliche Vorlagen',[['Kategorie','Betrag CHF','Aktiv','Vorlagen-ID','Bezeichnung','Unterkategorie','Art'],...state.rules.map(r=>[r.cat,r.amount,r.on?'Ja':'Nein',ruleKey(r),r.name||'',r.sub||'',income.includes(r.cat)?'Einnahme':'Ausgabe'])]],
+['Übernommene Vorlagen',[['Monat','Kategorie','Vorlagen-ID'],...state.applied.map(key=>{let i=key.indexOf('|'),rid=key.slice(i+1),r=state.rules.find(r=>ruleKey(r)===rid);return [key.slice(0,i),r?.cat||rid,rid]})]]
+];
+let files={'[Content_Types].xml':decl+'<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>'+sheets.map((_,i)=>'<Override PartName="/xl/worksheets/sheet'+(i+1)+'.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>').join('')+'</Types>',
+'_rels/.rels':decl+`<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="${rel}/officeDocument" Target="xl/workbook.xml"/></Relationships>`,
+'xl/workbook.xml':decl+`<workbook xmlns="${ns}" xmlns:r="${rel}"><sheets>`+sheets.map(([name],i)=>`<sheet name="${xml(name)}" sheetId="${i+1}" r:id="rId${i+1}"/>`).join('')+'</sheets></workbook>',
+'xl/_rels/workbook.xml.rels':decl+'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'+sheets.map((_,i)=>`<Relationship Id="rId${i+1}" Type="${rel}/worksheet" Target="worksheets/sheet${i+1}.xml"/>`).join('')+'</Relationships>'};
+sheets.forEach(([,rows],i)=>files['xl/worksheets/sheet'+(i+1)+'.xml']=sheet(rows));return zip(files)}
+$('xlsx').onclick=()=>{let y=$('month').value.slice(0,4)||today().slice(0,4);download(workbook(y),'Haushaltsbuch-'+today()+'.xlsx','application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');feedback('Excel-Export erstellt.')};
+// Read ordinary XLSX ZIP packages, including Excel's DEFLATE compression.
+async function unzipXlsx(file){
+ if(file.size>25*1024*1024)throw Error('Die Datei ist grösser als 25 MB.');
+ let u=new Uint8Array(await file.arrayBuffer()),v=new DataView(u.buffer),dec=new TextDecoder(),end=-1;
+ for(let i=u.length-22;i>=Math.max(0,u.length-65557);i--)if(v.getUint32(i,true)===0x06054b50&&i+22+v.getUint16(i+20,true)===u.length){end=i;break}
+ if(end<0)throw Error('Keine gültige XLSX-Datei.');
+ let count=v.getUint16(end+10,true),p=v.getUint32(end+16,true),files=new Map(),size=0;
+ if(count>2000)throw Error('Zu viele Bestandteile in der Excel-Datei.');
+ for(let i=0;i<count;i++){
+  if(v.getUint32(p,true)!==0x02014b50)throw Error('Ungültiges ZIP-Verzeichnis.');
+  let method=v.getUint16(p+10,true),compressed=v.getUint32(p+20,true),length=v.getUint32(p+24,true),n=v.getUint16(p+28,true),extra=v.getUint16(p+30,true),comment=v.getUint16(p+32,true),off=v.getUint32(p+42,true),name=dec.decode(u.subarray(p+46,p+46+n));p+=46+n+extra+comment;
+  if(!name.endsWith('.xml')&&!name.endsWith('.rels'))continue;
+  size+=length;if(size>80*1024*1024)throw Error('Die entpackte Excel-Datei ist zu gross.');
+  if(v.getUint32(off,true)!==0x04034b50)throw Error('Ungültige ZIP-Datei.');
+  let start=off+30+v.getUint16(off+26,true)+v.getUint16(off+28,true);
+  if(start+compressed>u.length)throw Error('Unvollständige Excel-Datei.');
+  let bytes=u.subarray(start,start+compressed);
+  if(method===8){
+   try{let stream=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate-raw')),reader=stream.getReader(),parts=[],total=0;while(true){let r=await reader.read();if(r.done)break;total+=r.value.length;if(total>length||total>80*1024*1024){await reader.cancel();throw Error('Datei zu gross.')}parts.push(r.value)}bytes=new Uint8Array(await new Blob(parts).arrayBuffer());}catch(e){throw Error('Komprimierte XLSX-Dateien können hier nicht gelesen werden. Bitte einen aktuellen Browser verwenden.')}
+  }else if(method!==0)throw Error('Nicht unterstützte ZIP-Kompression.');
+  if(bytes.length!==length)throw Error('Unvollständiger Tabelleninhalt.');
+  files.set(name,dec.decode(bytes));
+ }return files;
+}
+function elements(doc,name){return [...doc.getElementsByTagNameNS('*',name)]}
+function parseXML(text){if(!text)throw Error('Ein erforderlicher Excel-Bestandteil fehlt.');if(/<!DOCTYPE/i.test(text))throw Error('Nicht unterstütztes XML-Format.');let doc=new DOMParser().parseFromString(text,'application/xml');if(doc.getElementsByTagName('parsererror').length)throw Error('Ungültiges Excel-XML.');return doc}
+async function readExcel(file){
+ let files=await unzipXlsx(file),wb=parseXML(files.get('xl/workbook.xml')),rels=parseXML(files.get('xl/_rels/workbook.xml.rels')),map=new Map(elements(rels,'Relationship').map(r=>[r.getAttribute('Id'),r.getAttribute('Target')])),strings=files.has('xl/sharedStrings.xml')?elements(parseXML(files.get('xl/sharedStrings.xml')),'si').map(si=>elements(si,'t').map(t=>t.textContent).join('')):[],out=new Map();
+ function pathFor(target){if(!target)throw Error('Fehlende Tabellenreferenz.');let pieces=(target.startsWith('/')?target.slice(1):'xl/'+target).split('/'),a=[];for(let p of pieces){if(p==='..')a.pop();else if(p!=='.')a.push(p)}return a.join('/')}
+ for(let sh of elements(wb,'sheet')){
+  let name=sh.getAttribute('name');if(!['Dateiinfo','Einzelbuchungen','Kategorien','Monatliche Vorlagen','Übernommene Vorlagen'].includes(name))continue;
+  let doc=parseXML(files.get(pathFor(map.get(sh.getAttributeNS(rel,'id')||sh.getAttribute('r:id'))))),rows=[];
+  for(let row of elements(doc,'row')){let values=[];for(let c of elements(row,'c')){let col=(c.getAttribute('r')||'').match(/^[A-Z]+/);if(!col)continue;let j=0;for(let char of col[0])j=j*26+char.charCodeAt(0)-64;if(j>200)continue;let t=c.getAttribute('t'),val=elements(c,'v')[0]?.textContent??'';if(t==='inlineStr')val=elements(c,'t').map(t=>t.textContent).join('');else if(t==='s')val=strings[Number(val)]??'';else if(t==='b')val=val==='1'?'Ja':'Nein';values[j-1]=val}if(values.some(x=>String(x??'').trim()!==''))rows.push(values)}
+  out.set(name,rows);
+ }
+ let pr=elements(wb,'workbookPr')[0],date1904=pr&&['1','true'].includes(pr.getAttribute('date1904'));
+ return {sheets:out,date1904};
+}
+function tableRows(sheets,name,required){
+ let rows=sheets.get(name);if(!rows)return null;if(!rows.length)throw Error('Das Blatt «'+name+'» ist leer.');
+ let heads=rows[0].map(h=>norm(h??''));for(let h of required)if(!heads.includes(norm(h)))throw Error('Im Blatt «'+name+'» fehlt die Spalte «'+h+'».');
+ return rows.slice(1).map((r,i)=>({get:h=>String(r[heads.indexOf(norm(h))]??'').trim(),raw:h=>String(r[heads.indexOf(norm(h))]??''),line:i+2}));
+}
+function excelDate(s,date1904){
+ let d=s.match(/^(\d{2})\.(\d{2})\.(\d{4})$/);if(d)s=d[3]+'-'+d[2]+'-'+d[1];
+ if(/^\d+(\.\d+)?$/.test(s)){let n=Math.floor(Number(s));if(n<0||n>2958465)throw Error('Ungültiges Datum.');s=new Date(Date.UTC(date1904?1904:1899,date1904?0:11,date1904?1:30)+n*86400000).toISOString().slice(0,10)}
+ if(!/^\d{4}-\d{2}-\d{2}$/.test(s)||!Number.isFinite(Date.parse(s))||new Date(s).toISOString().slice(0,10)!==s)throw Error('Ungültiges Datum: '+s);return s;
+}
+function excelAmount(v){let n=Number(v.trim().replace(/CHF|Fr\./gi,'').replace(/[\s’']/g,'').replace(',','.'));if(!v.trim()||!Number.isFinite(n)||n<0)throw Error('Ungültiger Betrag: '+v);return Math.round(n*100)/100}
+function importState(book,mode){
+ let merging=mode==='merge',src=book.sheets,info=tableRows(src,'Dateiinfo',['Eigenschaft','Wert']);
+ if(info){let map=new Map(info.map(r=>[r.get('Eigenschaft'),r.get('Wert')])),version=Number(map.get('Formatversion'));if(map.get('Format')!=='Haushaltsbuch'||!Number.isInteger(version)||version<1)throw Error('Unbekanntes Sicherungsformat.');if(version>backupFormatVersion)throw Error('Diese Sicherung wurde mit einer neueren App-Version erstellt. Bitte öffne die entsprechende oder eine neuere App-Version, damit keine Daten verloren gehen.');}
+ let rows=tableRows(src,'Einzelbuchungen',['Datum','Art','Kategorie','Unterkategorie','Betrag CHF','Bemerkung']);
+ if(!rows)throw Error('Das Tabellenblatt «Einzelbuchungen» fehlt.');
+ let next={entries:merging?state.entries.map(x=>({...x})):[],custom:merging?state.custom.map(x=>({...x})):[],rules:state.rules.map(x=>({...x})),applied:merging?[...state.applied]:[]};
+ function category(kind,name){if(!['Ausgabe','Einnahme'].includes(kind))throw Error('Buchungsart muss Ausgabe oder Einnahme sein.');if(!name||name.length>60)throw Error('Ungültiger Kategoriename.');let list=kind==='Ausgabe'?baseExpense:baseIncome,other=kind==='Ausgabe'?baseIncome:baseExpense;let known=[...list,...next.custom.filter(x=>x.kind===kind).map(x=>x.cat)].find(c=>norm(c)===norm(name)||norm(labelOf(c))===norm(name));if(known)return known;if([...other,...next.custom.filter(x=>x.kind!==kind).map(x=>x.cat)].some(c=>norm(c)===norm(name)||norm(labelOf(c))===norm(name)))throw Error('Kategorie «'+name+'» hat eine andere Buchungsart.');next.custom.push({kind,cat:name});return name}
+ let categoryRows=tableRows(src,'Kategorien',['Art','Kategorie']);if(categoryRows)categoryRows.forEach(r=>category(r.get('Art'),r.get('Kategorie')));
+ let oldIds=new Set(next.entries.map(x=>x.id)),importIds=new Set(),sig=x=>JSON.stringify([x.date,x.kind,x.cat,x.sub,x.amount,x.note]),existingCounts=new Map(),seenCounts=new Map();
+ next.entries.forEach(x=>existingCounts.set(sig(x),(existingCounts.get(sig(x))||0)+1));
+ for(let r of rows)try{
+  let kind=r.get('Art'),cat=category(kind,r.get('Kategorie')),amount=excelAmount(r.get('Betrag CHF')),rawId=r.get('Buchungs-ID'),x={id:rawId||id(),date:excelDate(r.get('Datum'),book.date1904),kind,cat,sub:r.get('Unterkategorie'),amount,note:r.raw('Bemerkung'),ruleId:r.get('Vorlagen-ID')};
+  if(amount<=0)throw Error('Der Betrag muss positiv sein.');
+  if(rawId){if(importIds.has(rawId))throw Error('Doppelte Buchungs-ID.');importIds.add(rawId);if(oldIds.has(rawId))continue;}
+  else if(merging){let k=sig(x),count=(seenCounts.get(k)||0)+1;seenCounts.set(k,count);if(count<=(existingCounts.get(k)||0))continue;}
+  next.entries.push(x);oldIds.add(x.id);
+ }catch(e){throw Error('Einzelbuchungen, Zeile '+r.line+': '+e.message)}
+ let rulesRows=tableRows(src,'Monatliche Vorlagen',['Kategorie','Betrag CHF','Aktiv']);
+ if(rulesRows){let parsed=[],unique=new Set();for(let r of rulesRows){let raw=r.get('Kategorie'),def=defaults.find(d=>norm(d[0])===norm(raw)||norm(labelOf(d[0]))===norm(raw)),kind=r.get('Art')||(def?baseIncome.includes(def[0])?'Einnahme':'Ausgabe':next.custom.find(c=>norm(c.cat)===norm(raw))?.kind||(baseIncome.some(c=>norm(c)===norm(raw)||norm(labelOf(c))===norm(raw))?'Einnahme':'Ausgabe')),cat=category(kind,raw),rid=r.get('Vorlagen-ID')||cat;if(rid.length>150||unique.has(rid))throw Error('Unbekannte oder doppelte Vorlagen-ID: '+rid);unique.add(rid);let active=norm(r.get('Aktiv'));if(!['ja','nein','true','false','1','0'].includes(active))throw Error('Vorlagen: Aktiv muss Ja oder Nein sein.');parsed.push({id:rid,cat,name:r.get('Bezeichnung'),sub:r.get('Unterkategorie'),amount:excelAmount(r.get('Betrag CHF')),on:['ja','true','1'].includes(active)})}
+  if(merging){let existing=new Set(next.rules.map(ruleKey));next.rules.push(...parsed.filter(r=>!existing.has(ruleKey(r))))}
+  else next.rules=[...defaults.map(([cat,amount])=>parsed.find(r=>ruleKey(r)===cat)||{cat,amount,on:false}),...parsed.filter(r=>!defaults.some(d=>d[0]===ruleKey(r)))];
+ }else if(!merging){next.rules=next.rules.filter(r=>[...baseExpense,...baseIncome,...next.custom.map(c=>c.cat)].includes(r.cat))}
+ let appliedRows=tableRows(src,'Übernommene Vorlagen',['Monat','Kategorie']);
+ if(appliedRows)for(let r of appliedRows){let m=r.get('Monat'),rid=r.get('Vorlagen-ID')||r.get('Kategorie');if(!/^\d{4}-(0[1-9]|1[0-2])$/.test(m)||!rid||rid.length>150)throw Error('Ungültiger Eintrag in übernommenen Vorlagen.');next.applied.push(m+'|'+rid)}
+ next.entries.forEach(x=>{if(x.ruleId)next.applied.push(x.date.slice(0,7)+'|'+x.ruleId);else if(x.note==='Monatliche Zahlung'&&defaults.some(d=>d[0]===x.cat))next.applied.push(x.date.slice(0,7)+'|'+x.cat)});next.applied=[...new Set(next.applied)];return next;
+}
+// Version 1 offered a JSON backup. It is read only for migration; all new exports are XLSX.
+async function readLegacyBackup(file){
+ if(file.size>25*1024*1024)throw Error('Die Datei ist grösser als 25 MB.');
+ let old=JSON.parse(await file.text());if(!old||!Array.isArray(old.entries)||!Array.isArray(old.rules)||!Array.isArray(old.applied))throw Error('Keine gültige Haushaltsbuch-Sicherung.');
+ let custom=Array.isArray(old.custom)?old.custom:[], sheets=new Map();
+ sheets.set('Einzelbuchungen',[['Datum','Art','Kategorie','Unterkategorie','Betrag CHF','Bemerkung','Buchungs-ID','Vorlagen-ID'],...old.entries.map(x=>{if(!x||typeof x.id!=='string'||typeof x.amount!=='number'||!Number.isFinite(x.amount))throw Error('Ungültige Buchung in der alten Sicherung.');return [x.date,x.kind,x.cat,x.sub||'',x.amount,x.note||'',x.id,x.ruleId||'']})]);
+ sheets.set('Kategorien',[['Art','Kategorie'],...custom.map(x=>[x.kind,x.cat])]);
+ sheets.set('Monatliche Vorlagen',[['Kategorie','Betrag CHF','Aktiv','Vorlagen-ID','Bezeichnung','Unterkategorie','Art'],...old.rules.map(r=>{if(!r||typeof r.cat!=='string'||typeof r.amount!=='number'||!Number.isFinite(r.amount)||typeof r.on!=='boolean')throw Error('Ungültige Vorlage in der alten Sicherung.');return [r.cat,r.amount,r.on?'Ja':'Nein',r.id||r.cat,r.name||'',r.sub||'',baseIncome.includes(r.cat)||custom.some(c=>c.cat===r.cat&&c.kind==='Einnahme')?'Einnahme':'Ausgabe']})]);
+ sheets.set('Übernommene Vorlagen',[['Monat','Kategorie','Vorlagen-ID'],...old.applied.map(k=>{if(typeof k!=='string'||!k.includes('|'))throw Error('Ungültiger Vorlagenschlüssel.');let i=k.indexOf('|'),rid=k.slice(i+1);return [k.slice(0,i),rid,rid]})]);
+ return {sheets,date1904:false};
+}
+$('restore').onchange=async e=>{let file=e.target.files[0];if(!file)return;try{let mode=$('import-mode').value,book=file.name.toLowerCase().endsWith('.json')?await readLegacyBackup(file):await readExcel(file),next=importState(book,mode),msg=mode==='replace'?'Achtung: Alle bisherigen Buchungen und eigenen Kategorien werden durch die Excel-Datei ersetzt. Die Datei enthält '+next.entries.length+' Buchungen. Fortfahren?':(next.entries.length-state.entries.length)+' neue Buchungen werden ergänzt. Bereits erkannte Buchungen werden übersprungen. Bestehende Vorlagen bleiben unverändert, neue Vorlagen werden ergänzt. Fortfahren?';if(confirm(msg)){state=next;syncCategories();reset();ruleOptions();rules();categoryList();persist();feedback('Excel-Import abgeschlossen: '+state.entries.length+' Buchungen gespeichert.')}}catch(err){alert('Import nicht möglich: '+err.message)}finally{e.target.value=''}};
+ruleOptions();rules();categoryList();render();
+// One local XLSX snapshot per calendar month, independent of the selected accounting month.
+const backupPrefix='haushalt-monthly-xlsx-v1:',backupDbName='haushalt-monthly-backups-v1';
+let backupBusy=false,backupDbPromise;
+function openBackupDb(){
+ if(!backupDbPromise)backupDbPromise=new Promise((resolve,reject)=>{try{let req=indexedDB.open(backupDbName,1);req.onupgradeneeded=()=>{if(!req.result.objectStoreNames.contains('snapshots'))req.result.createObjectStore('snapshots',{keyPath:'month'})};req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);req.onblocked=()=>reject(Error('Datenbank blockiert.'))}catch(e){reject(e)}}).catch(e=>{backupDbPromise=null;throw e});
+ return backupDbPromise;
+}
+async function backupRead(month){
+ let key=backupPrefix+month;
+ try{let s=localStorage.getItem(key);if(s){let obj=JSON.parse(s),bytes=Uint8Array.from(atob(obj.data),c=>c.charCodeAt(0));return {month,date:obj.date,blob:new Blob([bytes],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})}}}catch(e){}
+ try{let db=await openBackupDb();return await new Promise((resolve,reject)=>{let req=db.transaction('snapshots','readonly').objectStore('snapshots').get(month);req.onsuccess=()=>resolve(req.result||null);req.onerror=()=>reject(req.error)})}catch(e){return null}
+}
+async function backupStoreOnce(record){
+ // An atomic IDB read/write transaction avoids duplicate snapshots when two tabs open.
+ try{if(localStorage.getItem(backupPrefix+record.month))return false}catch(e){}
+ try{let db=await openBackupDb();return await new Promise((resolve,reject)=>{let tx=db.transaction('snapshots','readwrite'),store=tx.objectStore('snapshots'),created=false,req=store.get(record.month);req.onsuccess=()=>{if(!req.result){store.add(record);created=true}};tx.oncomplete=()=>resolve(created);tx.onerror=()=>reject(tx.error||Error('Sicherung nicht möglich.'));tx.onabort=()=>reject(tx.error||Error('Sicherung abgebrochen.'))})}catch(e){
+  // File URLs and private browsing can restrict IndexedDB; use a local XLSX copy instead.
+  let key=backupPrefix+record.month,bytes=new Uint8Array(await record.blob.arrayBuffer()),parts=[];for(let i=0;i<bytes.length;i+=8192)parts.push(String.fromCharCode(...bytes.subarray(i,i+8192)));
+  if(localStorage.getItem(key))return false;
+  localStorage.setItem(key,JSON.stringify({date:record.date,data:btoa(parts.join(''))}));return true;
+ }
+}
+async function backupMonths(){
+ let months=new Set();
+ try{for(let i=0;i<localStorage.length;i++){let k=localStorage.key(i);if(k&&k.startsWith(backupPrefix))months.add(k.slice(backupPrefix.length))}}catch(e){}
+ try{let db=await openBackupDb(),keys=await new Promise((resolve,reject)=>{let req=db.transaction('snapshots','readonly').objectStore('snapshots').getAllKeys();req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)});keys.forEach(k=>months.add(k))}catch(e){}
+ return [...months].filter(m=>/^\d{4}-(0[1-9]|1[0-2])$/.test(m)).sort().reverse();
+}
+async function refreshBackupList(){
+ let list=await backupMonths(),sel=$('backup-month'),prev=sel.value;sel.innerHTML=list.map(m=>'<option value="'+esc(m)+'">'+esc(m.slice(5)+' / '+m.slice(0,4))+'</option>').join('');if(list.includes(prev))sel.value=prev;else if(list.length)sel.value=list[0];sel.disabled=!list.length;$('backup-download').disabled=!list.length;
+}
+async function ensureMonthlyBackup(){
+ if(backupBusy)return;
+ backupBusy=true;$('backup-retry').hidden=true;
+ let date=today(),month=date.slice(0,7),snapshot;
+ try{
+  // Construct the snapshot before the first asynchronous wait, so it captures opening-time data.
+  snapshot={month,date,blob:workbook(date.slice(0,4))};
+  let created=await backupStoreOnce(snapshot);
+  $('backup-status').textContent=created?'Monatssicherung '+month+' wurde lokal gespeichert.':'Monatssicherung '+month+' ist bereits vorhanden.';
+  if(created){
+   if(!$('feedback').textContent)feedback('Automatische Monatssicherung gespeichert.');
+   try{download(snapshot.blob,'Haushaltsbuch-Backup-'+month+'.xlsx','application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')}catch(e){}
+  }
+ }catch(e){$('backup-status').textContent='Automatische Sicherung konnte nicht gespeichert werden. Bitte erneut versuchen oder den Excel-Export verwenden.';$('backup-retry').hidden=false}
+ finally{backupBusy=false;await refreshBackupList()}
+}
+$('backup-retry').onclick=()=>ensureMonthlyBackup();
+$('backup-download').onclick=async()=>{let m=$('backup-month').value;if(!m)return;try{let r=await backupRead(m);if(!r)throw Error();download(r.blob,'Haushaltsbuch-Backup-'+m+'.xlsx','application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');feedback('Monatssicherung zum Download bereit.')}catch(e){alert('Die ausgewählte Sicherung konnte nicht gelesen werden.')}};
+if(typeof window!=='undefined'){ensureMonthlyBackup();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')ensureMonthlyBackup()})}
+
+</script>
+<script>
+if ('serviceWorker' in navigator && location.protocol === 'https:') {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(err => console.warn('Offline-Modus nicht verfügbar:', err));
+  });
+}
+</script></html>
